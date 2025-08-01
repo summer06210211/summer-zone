@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>家庭检查清单</title>
+    <style>
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+        h2 {
+            color: #3498db;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 5px;
+            margin-top: 25px;
+        }
+        .section {
+            background-color: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        .checklist-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+        }
+        .checklist-item:last-child {
+            border-bottom: none;
+        }
+        input[type="checkbox"] {
+            margin-right: 12px;
+            transform: scale(1.2);
+        }
+        label {
+            flex-grow: 1;
+            cursor: pointer;
+        }
+        .completed {
+            text-decoration: line-through;
+            color: #95a5a6;
+        }
+        .note {
+            font-size: 0.9em;
+            color: #7f8c8d;
+            margin-left: 5px;
+            font-style: italic;
+        }
+        
+        /* 存货检查样式 */
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .inventory-item {
+            background-color: #f9f9f9;
+            border-radius: 6px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+        }
+        .inventory-name {
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .inventory-controls {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .status-btn {
+            flex: 1;
+            padding: 6px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        .status-btn.needed {
+            background-color: #ffdddd;
+            color: #d63031;
+        }
+        .status-btn.ok {
+            background-color: #ddffdd;
+            color: #27ae60;
+        }
+        .quantity-input {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            margin-top: 5px;
+        }
+        .quantity-input input {
+            width: 60px;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-align: center;
+        }
+        .quantity-input label {
+            font-size: 0.9em;
+            color: #7f8c8d;
+        }
+        
+        /* 进度和重置 */
+        .progress-container {
+            background-color: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        progress {
+            width: 100%;
+            height: 20px;
+            border-radius: 10px;
+        }
+        .reset-btn {
+            display: block;
+            margin: 20px auto;
+            padding: 10px 20px;
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .reset-btn:hover {
+            background-color: #c0392b;
+        }
+    </style>
+</head>
+<body>
+    <h1>家庭检查清单</h1>
+    
+    <div class="progress-container">
+        <h3>睡前巡视完成进度: <span id="progress-text">0%</span></h3>
+        <progress id="progress-bar" value="0" max="100"></progress>
+    </div>
+    
+    <div class="section">
+        <h2>一、睡前巡视项</h2>
+        
+        <div>
+            <h3>厨房</h3>
+            <div class="checklist-item">
+                <input type="checkbox" id="item1" data-category="kitchen">
+                <label for="item1">空气炸锅/消毒柜（插座电源是否关闭）</label>
+            </div>
+            <div class="checklist-item">
+                <input type="checkbox" id="item2" data-category="kitchen">
+                <label for="item2">盐罐盖子（酱料是否盖紧/放冰箱）</label>
+            </div>
+            <div class="checklist-item">
+                <input type="checkbox" id="item3" data-category="kitchen">
+                <label for="item3">抽油烟机（按键灯是否关闭）</label>
+            </div>
+            <div class="checklist-item">
+                <input type="checkbox" id="item4" data-category="kitchen">
+                <label for="item4">炉灶（是否熄火）</label>
+            </div>
+            <div class="checklist-item">
+                <input type="checkbox" id="item5" data-category="kitchen">
+                <label for="item5">洗碗盆（水龙头是否关闭/滤水器是否松动）</label>
+            </div>
+            <div class="checklist-item">
+                <input type="checkbox" id="item6" data-category="kitchen">
+                <label for="item6">热水器（插座电源是否关闭）</label>
+            </div>
+            <div class="checklist-item">
+                <input type="checkbox" id="item7" data-category="kitchen">
+                <label for="item7">冰箱门（是否关紧）</label>
+            </div>
+            <div class="checklist-item">
+                <input type="checkbox" id="item8" data-category="kitchen">
+                <label for="item8">厨房小阳台窗户（暴雨天需关上or关小）</label>
+            </div>
+        </div>
+        
+        <div>
+            <h3>阳台</h3>
+            <div class="checklist-item">
+                <input type="checkbox" id="item9" data-category="balcony">
+                <label for="item9">洗衣机（插座电源是否关闭）</label>
+            </div>
+            <div class="checklist-item">
+                <input type="checkbox" id="item10" data-category="balcony">
+                <label for="item10">洗手盆（水龙头是否关闭）</label>
+            </div>
+        </div>
+        
+        <div>
+            <h3>客厅</h3>
+            <div class="checklist-item">
+                <input type="checkbox" id="item11" data-category="living-room">
+                <label for="item11">木门/铁门（是否反锁）</label>
+            </div>
+            <div class="checklist-item">
+                <input type="checkbox" id="item12" data-category="living-room">
+                <label for="item12">餐桌旁（插座电源是否关闭）</label>
+            </div>
+            <div class="checklist-item">
+                <input type="checkbox" id="item13" data-category="living-room">
+                <label for="item13">电脑桌（插座电源是否关闭：鱼缸&散热风扇不关）</label>
+            </div>
+            <div class="checklist-item">
+                <input type="checkbox" id="item14" data-category="living-room">
+                <label for="item14">电视柜旁的立式风扇（是否关闭）</label>
+            </div>
+            <div class="checklist-item">
+                <input type="checkbox" id="item15" data-category="living-room">
+                <label for="item15">客厅吊灯/风扇（是否关闭）</label>
+            </div>
+        </div>
+        
+        <div>
+            <h3>厕所</h3>
+            <div class="checklist-item">
+                <input type="checkbox" id="item16" data-category="bathroom">
+                <label for="item16">洗手盆水龙头（是否关闭）</label>
+            </div>
+            <div class="checklist-item">
+                <input type="checkbox" id="item17" data-category="bathroom">
+                <label for="item17">洗手盆旁边（插座电源是否关闭）</label>
+            </div>
+            <div class="checklist-item">
+                <input type="checkbox" id="item18" data-category="bathroom">
+                <label for="item18">淋浴水龙头（是否关闭）</label>
+            </div>
+            <div class="checklist-item">
+                <input type="checkbox" id="item19" data-category="bathroom">
+                <label for="item19">灯&排气扇（是否关闭）</label>
+            </div>
+        </div>
+        
+        <div>
+            <h3>其他房间</h3>
+            <div class="checklist-item">
+                <input type="checkbox" id="item20" data-category="other-rooms">
+                <label for="item20">空调（是否关闭）</label>
+            </div>
+            <div class="checklist-item">
+                <input type="checkbox" id="item21" data-category="other-rooms">
+                <label for="item21">房门（出远门关闭）</label>
+            </div>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h2>二、家里存货检查</h2>
+        <div class="inventory-grid" id="inventory-grid">
+            <!-- 存货项目将通过JS动态生成 -->
+        </div>
+    </div>
+    
+    <button class="reset-btn" id="reset-btn">重置所有选项</button>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 睡前巡视项
+            const totalItems = 21;
+            
+            // 从本地存储加载已选中的项目
+            for (let i = 1; i <= totalItems; i++) {
+                const checkbox = document.getElementById('item' + i);
+                if (localStorage.getItem('item' + i)) {
+                    checkbox.checked = true;
+                    checkbox.nextElementSibling.classList.add('completed');
+                }
+                
+                // 添加点击事件
+                checkbox.addEventListener('change', function() {
+                    if (this.checked) {
+                        localStorage.setItem('item' + i, 'true');
+                        this.nextElementSibling.classList.add('completed');
+                    } else {
+                        localStorage.removeItem('item' + i);
+                        this.nextElementSibling.classList.remove('completed');
+                    }
+                    updateProgress();
+                });
+            }
+            
+            // 更新进度条
+            function updateProgress() {
+                let completed = 0;
+                for (let i = 1; i <= totalItems; i++) {
+                    if (localStorage.getItem('item' + i)) {
+                        completed++;
+                    }
+                }
+                
+                const percentage = Math.round((completed / totalItems) * 100);
+                document.getElementById('progress-bar').value = percentage;
+                document.getElementById('progress-text').textContent = percentage + '%';
+            }
+            
+            // 初始化进度条
+            updateProgress();
+            
+            // 存货检查项
+            const inventoryItems = [
+                "抽纸 / 卷纸",
+                "酒精湿巾",
+                "厨房用纸",
+                "油 / 米 / 酱料",
+                "锡纸 / 空气炸锅纸",
+                "保鲜膜 / 保鲜袋",
+                "垃圾袋",
+                "下水道滤网（厨房洗碗盆）",
+                "沐浴露",
+                "洗发水",
+                "护发素",
+                "洗衣液",
+                "洗洁精",
+                "牙膏",
+                "牙刷",
+                "洗手液",
+                "洁厕剂",
+                "卫生巾"
+            ];
+            
+            const inventoryGrid = document.getElementById('inventory-grid');
+            
+            inventoryItems.forEach((item, index) => {
+                const itemId = 'inv-' + index;
+                const itemElement = document.createElement('div');
+                itemElement.className = 'inventory-item';
+                itemElement.innerHTML = `
+                    <div class="inventory-name">${item}</div>
+                    <div class="inventory-controls">
+                        <button class="status-btn ok" data-status="ok" data-item="${itemId}">充足</button>
+                        <button class="status-btn needed" data-status="needed" data-item="${itemId}">需补充</button>
+                    </div>
+                    <div class="quantity-input">
+                        <input type="number" min="0" id="${itemId}-current" placeholder="现有">
+                        <label>→</label>
+                        <input type="number" min="0" id="${itemId}-add" placeholder="补充">
+                    </div>
+                `;
+                inventoryGrid.appendChild(itemElement);
+                
+                // 加载保存的状态
+                const savedStatus = localStorage.getItem(itemId + '-status');
+                const savedCurrent = localStorage.getItem(itemId + '-current');
+                const savedAdd = localStorage.getItem(itemId + '-add');
+                
+                if (savedStatus) {
+                    const btnOk = itemElement.querySelector('[data-status="ok"]');
+                    const btnNeeded = itemElement.querySelector('[data-status="needed"]');
+                    
+                    if (savedStatus === 'ok') {
+                        btnOk.classList.add('ok');
+                        btnNeeded.classList.remove('needed');
+                    } else {
+                        btnOk.classList.remove('ok');
+                        btnNeeded.classList.add('needed');
+                    }
+                }
+                
+                if (savedCurrent) {
+                    itemElement.querySelector(`#${itemId}-current`).value = savedCurrent;
+                }
+                
+                if (savedAdd) {
+                    itemElement.querySelector(`#${itemId}-add`).value = savedAdd;
+                }
+                
+                // 添加按钮点击事件
+                const buttons = itemElement.querySelectorAll('.status-btn');
+                buttons.forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const itemId = this.getAttribute('data-item');
+                        const status = this.getAttribute('data-status');
+                        
+                        // 更新按钮状态
+                        const btnOk = itemElement.querySelector('[data-status="ok"]');
+                        const btnNeeded = itemElement.querySelector('[data-status="needed"]');
+                        
+                        if (status === 'ok') {
+                            btnOk.classList.add('ok');
+                            btnNeeded.classList.remove('needed');
+                        } else {
+                            btnOk.classList.remove('ok');
+                            btnNeeded.classList.add('needed');
+                        }
+                        
+                        // 保存到本地存储
+                        localStorage.setItem(itemId + '-status', status);
+                    });
+                });
+                
+                // 添加数量输入事件
+                const currentInput = itemElement.querySelector(`#${itemId}-current`);
+                const addInput = itemElement.querySelector(`#${itemId}-add`);
+                
+                currentInput.addEventListener('change', function() {
+                    localStorage.setItem(itemId + '-current', this.value);
+                });
+                
+                addInput.addEventListener('change', function() {
+                    localStorage.setItem(itemId + '-add', this.value);
+                });
+            });
+            
+            // 重置按钮
+            document.getElementById('reset-btn').addEventListener('click', function() {
+                if (confirm('确定要重置所有选项吗？')) {
+                    // 重置睡前巡视项
+                    for (let i = 1; i <= totalItems; i++) {
+                        localStorage.removeItem('item' + i);
+                        const checkbox = document.getElementById('item' + i);
+                        if (checkbox) {
+                            checkbox.checked = false;
+                            checkbox.nextElementSibling.classList.remove('completed');
+                        }
+                    }
+                    
+                    // 重置存货检查项
+                    inventoryItems.forEach((item, index) => {
+                        const itemId = 'inv-' + index;
+                        localStorage.removeItem(itemId + '-status');
+                        localStorage.removeItem(itemId + '-current');
+                        localStorage.removeItem(itemId + '-add');
+                        
+                        const currentInput = document.getElementById(`${itemId}-current`);
+                        const addInput = document.getElementById(`${itemId}-add`);
+                        if (currentInput) currentInput.value = '';
+                        if (addInput) addInput.value = '';
+                        
+                        const btnOk = document.querySelector(`[data-item="${itemId}"][data-status="ok"]`);
+                        const btnNeeded = document.querySelector(`[data-item="${itemId}"][data-status="needed"]`);
+                        if (btnOk && btnNeeded) {
+                            btnOk.classList.add('ok');
+                            btnNeeded.classList.remove('needed');
+                        }
+                    });
+                    
+                    updateProgress();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
